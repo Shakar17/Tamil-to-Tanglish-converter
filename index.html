@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>தமிழ் → Tanglish</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Noto+Sans+Tamil:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #12121a;
+      --card:      #1a1a28;
+      --border:    #2a2a40;
+      --accent1:   #ff6b35;
+      --accent2:   #f7c59f;
+      --gold:      #e8c96b;
+      --text:      #f0eee8;
+      --muted:     #7a7a9a;
+      --success:   #4ecdc4;
+      --glow:      rgba(255, 107, 53, 0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans Tamil', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── animated bg ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% -10%, rgba(255,107,53,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 110%, rgba(78,205,196,0.08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── floating kolam dots ── */
+    .dots-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,107,53,0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* ── header ── */
+    header {
+      position: relative; z-index: 10;
+      padding: 2.5rem 2rem 1rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 1rem; flex-wrap: wrap;
+    }
+
+    .logo-tamil {
+      font-family: 'Noto Sans Tamil', sans-serif;
+      font-size: 3rem; font-weight: 600;
+      color: var(--accent1);
+      text-shadow: 0 0 40px rgba(255,107,53,0.5);
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { text-shadow: 0 0 30px rgba(255,107,53,0.4); }
+      50%       { text-shadow: 0 0 60px rgba(255,107,53,0.8); }
+    }
+
+    .arrow-icon {
+      font-size: 2rem; color: var(--gold); animation: slide-right 2s ease-in-out infinite;
+    }
+    @keyframes slide-right {
+      0%,100% { transform: translateX(0); } 50% { transform: translateX(6px); }
+    }
+
+    .logo-tanglish {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      margin-top: .6rem;
+      color: var(--muted); font-size: .85rem; letter-spacing: .12em; text-transform: uppercase;
+    }
+
+    /* ── main layout ── */
+    main {
+      position: relative; z-index: 5;
+      max-width: 1100px; margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    /* ── mode toggle ── */
+    .mode-bar {
+      display: flex; justify-content: center; gap: .75rem;
+      margin-bottom: 2rem;
+    }
+
+    .mode-btn {
+      padding: .5rem 1.4rem; border-radius: 2rem;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); font-size: .85rem; cursor: pointer;
+      transition: all .25s;
+    }
+    .mode-btn.active {
+      background: var(--accent1); border-color: var(--accent1);
+      color: #fff; box-shadow: 0 4px 20px rgba(255,107,53,0.35);
+    }
+
+    /* ── converter card ── */
+    .converter {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      gap: 1.5rem; align-items: start;
+    }
+
+    @media (max-width: 700px) {
+      .converter { grid-template-columns: 1fr; }
+      .swap-col { display: flex; justify-content: center; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,.4);
+      transition: box-shadow .3s;
+    }
+    .panel:focus-within {
+      border-color: var(--accent1);
+      box-shadow: 0 0 0 3px var(--glow), 0 8px 40px rgba(0,0,0,.5);
+    }
+
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,.02);
+    }
+
+    .lang-label {
+      font-size: .75rem; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); font-weight: 600;
+    }
+    .lang-label span { color: var(--accent1); }
+
+    .panel-actions { display: flex; gap: .5rem; }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: .5rem;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); cursor: pointer; font-size: .85rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .icon-btn:hover { border-color: var(--accent1); color: var(--accent1); }
+
+    textarea {
+      width: 100%; min-height: 220px;
+      padding: 1.2rem;
+      background: transparent; border: none; resize: vertical;
+      font-family: 'Noto Sans Tamil', sans-serif;
+      font-size: 1.1rem; line-height: 1.8;
+      color: var(--text); outline: none;
+    }
+
+    #output-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      color: var(--success);
+    }
+
+    .char-count {
+      padding: .6rem 1.2rem;
+      border-top: 1px solid var(--border);
+      font-size: .72rem; color: var(--muted);
+      display: flex; justify-content: space-between;
+    }
+
+    /* ── swap column ── */
+    .swap-col {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem; padding-top: 3rem;
+    }
+
+    .swap-btn {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--gold); font-size: 1.2rem;
+      cursor: pointer; transition: all .3s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .swap-btn:hover {
+      background: var(--accent1); border-color: var(--accent1);
+      color: #fff; transform: rotate(180deg);
+      box-shadow: 0 0 20px rgba(255,107,53,.4);
+    }
+
+    /* ── convert button ── */
+    .convert-row {
+      display: flex; justify-content: center; margin: 2rem 0 1rem;
+    }
+
+    .convert-btn {
+      position: relative; overflow: hidden;
+      padding: .9rem 3rem; border-radius: 3rem;
+      border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent1), #e84d00);
+      color: #fff; font-size: 1.05rem; font-weight: 600;
+      letter-spacing: .05em;
+      box-shadow: 0 6px 30px rgba(255,107,53,.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .convert-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+      opacity: 0; transition: opacity .2s;
+    }
+    .convert-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(255,107,53,.55); }
+    .convert-btn:hover::after { opacity: 1; }
+    .convert-btn:active { transform: translateY(0); }
+    .convert-btn.loading { pointer-events: none; opacity: .7; }
+
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .6s linear infinite;
+      vertical-align: middle; margin-right: .5rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── options strip ── */
+    .options-row {
+      display: flex; flex-wrap: wrap; gap: .75rem;
+      justify-content: center; margin-bottom: 2rem;
+    }
+
+    .option-chip {
+      display: flex; align-items: center; gap: .45rem;
+      padding: .4rem .9rem; border-radius: 2rem;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: .8rem; color: var(--muted); cursor: pointer;
+      transition: all .2s; user-select: none;
+    }
+    .option-chip input[type=checkbox] { accent-color: var(--accent1); }
+    .option-chip:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ── stats bar ── */
+    .stats-bar {
+      display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .stat-pill {
+      padding: .45rem 1rem; border-radius: 2rem;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: .78rem; color: var(--muted);
+    }
+    .stat-pill strong { color: var(--gold); }
+
+    /* ── history panel ── */
+    .history-section { margin-top: 3rem; }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; color: var(--gold);
+      margin-bottom: 1rem; padding-bottom: .5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-list {
+      display: flex; flex-direction: column; gap: .75rem;
+    }
+
+    .history-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: .75rem; padding: .9rem 1.2rem;
+      display: grid; grid-template-columns: 1fr auto;
+      gap: .5rem; align-items: center;
+      animation: slide-in .3s ease;
+    }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .history-item .hi-orig { font-size: .85rem; color: var(--muted); }
+    .history-item .hi-result {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .9rem; color: var(--success);
+    }
+    .history-item .hi-copy {
+      background: none; border: 1px solid var(--border);
+      border-radius: .5rem; padding: .3rem .6rem;
+      color: var(--muted); cursor: pointer; font-size: .75rem;
+      transition: all .2s; white-space: nowrap;
+    }
+    .history-item .hi-copy:hover { border-color: var(--success); color: var(--success); }
+
+    /* ── toast ── */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 999;
+      background: var(--card); border: 1px solid var(--success);
+      color: var(--success); padding: .75rem 1.4rem;
+      border-radius: .75rem; font-size: .85rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.5);
+      transform: translateY(20px); opacity: 0;
+      transition: all .3s; pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── api status badge ── */
+    .api-badge {
+      position: fixed; top: 1rem; right: 1rem; z-index: 100;
+      display: flex; align-items: center; gap: .4rem;
+      padding: .35rem .8rem; border-radius: 2rem;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: .72rem; color: var(--muted);
+    }
+    .api-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--muted);
+    }
+    .api-dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .api-dot.offline { background: var(--accent1); box-shadow: 0 0 6px var(--accent1); }
+
+    /* ── footer ── */
+    footer {
+      position: relative; z-index: 5;
+      text-align: center; padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: .75rem;
+    }
+    footer span { color: var(--accent1); }
+  </style>
+</head>
+<body>
+  <div class="dots-bg"></div>
+
+  <div class="api-badge">
+    <span class="api-dot" id="api-dot"></span>
+    <span id="api-status">Checking API…</span>
+  </div>
+
+  <header>
+    <div class="logo-row">
+      <div class="logo-tamil">தமிழ்</div>
+      <div class="arrow-icon">→</div>
+      <div class="logo-tanglish">Tanglish</div>
+    </div>
+    <p class="tagline">Tamil Unicode to English Transliteration Converter</p>
+  </header>
+
+  <main>
+    <!-- Mode toggle -->
+    <div class="mode-bar">
+      <button class="mode-btn active" id="mode-api" onclick="setMode('api')">🌐 API Mode</button>
+      <button class="mode-btn" id="mode-local" onclick="setMode('local')">⚡ Local Mode</button>
+    </div>
+
+    <!-- Options -->
+    <div class="options-row">
+      <label class="option-chip">
+        <input type="checkbox" id="opt-preserve-spaces" checked />
+        Preserve spacing
+      </label>
+      <label class="option-chip">
+        <input type="checkbox" id="opt-uppercase" />
+        Uppercase output
+      </label>
+      <label class="option-chip">
+        <input type="checkbox" id="opt-history" checked />
+        Save to history
+      </label>
+    </div>
+
+    <!-- Converter panels -->
+    <div class="converter">
+      <!-- Input -->
+      <div class="panel" id="input-panel">
+        <div class="panel-header">
+          <span class="lang-label"><span>Tamil</span> · தமிழ்</span>
+          <div class="panel-actions">
+            <button class="icon-btn" title="Paste" onclick="pasteText()">📋</button>
+            <button class="icon-btn" title="Clear" onclick="clearInput()">✕</button>
+          </div>
+        </div>
+        <textarea id="input-text" placeholder="இங்கே தமிழ் உரையை உள்ளிடவும்…&#10;&#10;Example: வணக்கம் உலகம்"
+          oninput="onInputChange()"></textarea>
+        <div class="char-count">
+          <span id="input-chars">0 characters</span>
+          <span id="input-words">0 words</span>
+        </div>
+      </div>
+
+      <!-- Swap -->
+      <div class="swap-col">
+        <button class="swap-btn" title="Swap panels" onclick="swapPanels()">⇄</button>
+      </div>
+
+      <!-- Output -->
+      <div class="panel" id="output-panel">
+        <div class="panel-header">
+          <span class="lang-label"><span>Tanglish</span> · English Script</span>
+          <div class="panel-actions">
+            <button class="icon-btn" title="Copy" onclick="copyOutput()">📄</button>
+            <button class="icon-btn" title="Download" onclick="downloadOutput()">⬇</button>
+          </div>
+        </div>
+        <textarea id="output-text" readonly placeholder="Tanglish output will appear here…"></textarea>
+        <div class="char-count">
+          <span id="output-chars">0 characters</span>
+          <span id="output-words">0 words</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Convert button -->
+    <div class="convert-row">
+      <button class="convert-btn" id="convert-btn" onclick="convert()">
+        ✦ Convert to Tanglish
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar" id="stats-bar" style="display:none">
+      <div class="stat-pill">Input: <strong id="stat-in">—</strong></div>
+      <div class="stat-pill">Output: <strong id="stat-out">—</strong></div>
+      <div class="stat-pill">Compression: <strong id="stat-ratio">—</strong></div>
+      <div class="stat-pill">Time: <strong id="stat-time">—</strong></div>
+    </div>
+
+    <!-- History -->
+    <div class="history-section" id="history-section" style="display:none">
+      <div class="section-title">✦ Recent Conversions</div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </main>
+
+  <footer>
+    Built with <span>♥</span> · Tamil Tanglish Converter &nbsp;|&nbsp;
+    API: <span>localhost:3001</span> &nbsp;|&nbsp;
+    Local fallback always active
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ──────────────────────────────────────────
+    // Config
+    // ──────────────────────────────────────────
+    const API_URL = 'http://localhost:3001/api';
+    let currentMode = 'api';  // 'api' | 'local'
+    let history = [];
+
+    // ──────────────────────────────────────────
+    // Tamil → Tanglish (local engine)
+    // ──────────────────────────────────────────
+    const VOWELS = {
+      'அ':'a','ஆ':'aa','இ':'i','ஈ':'ii',
+      'உ':'u','ஊ':'uu','எ':'e','ஏ':'ee',
+      'ஐ':'ai','ஒ':'o','ஓ':'oo','ஔ':'au'
+    };
+    const CONSONANTS = {
+      'க':'k','ங':'ng','ச':'ch','ஞ':'nj',
+      'ட':'tt','ண':'nn','த':'th','ந':'n',
+      'ப':'p','ம':'m','ய':'y','ர':'r',
+      'ல':'l','வ':'v','ழ':'zh','ள':'l',
+      'ற':'tr','ன':'n','ஷ':'sh','ஸ':'s',
+      'ஹ':'h','ஜ':'j'
+    };
+    const VOWEL_SIGNS = {
+      'ா':'aa','ி':'i','ீ':'ii','ு':'u',
+      'ூ':'uu','ெ':'e','ே':'ee','ை':'ai',
+      'ொ':'o','ோ':'oo','ௌ':'au'
+    };
+    const PULLI = '\u0BCD';
+    const TAMIL_NUMS = {'௦':'0','௧':'1','௨':'2','௩':'3','௪':'4','௫':'5','௬':'6','௭':'7','௮':'8','௯':'9'};
+
+    function localConvert(text) {
+      let result = '';
+      let i = 0;
+      while (i < text.length) {
+        const ch = text[i];
+        // vowel
+        if (VOWELS[ch]) { result += VOWELS[ch]; i++; continue; }
+        // consonant
+        if (CONSONANTS[ch]) {
+          const cons = CONSONANTS[ch];
+          i++;
+          if (text[i] === PULLI) { result += cons; i++; }
+          else if (VOWEL_SIGNS[text[i]]) { result += cons + VOWEL_SIGNS[text[i]]; i++; }
+          else if (!text[i] || /\s/.test(text[i])) { result += cons; }
+          else { result += cons + 'a'; }
+          continue;
+        }
+        // number
+        if (TAMIL_NUMS[ch]) { result += TAMIL_NUMS[ch]; i++; continue; }
+        // pass through
+        result += ch; i++;
+      }
+      return result;
+    }
+
+    // ──────────────────────────────────────────
+    // UI helpers
+    // ──────────────────────────────────────────
+    function toast(msg, duration = 2200) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function updateCounts() {
+      const inp = document.getElementById('input-text').value;
+      document.getElementById('input-chars').textContent = inp.length + ' characters';
+      document.getElementById('input-words').textContent = (inp.trim().split(/\s+/).filter(Boolean).length || 0) + ' words';
+    }
+
+    function onInputChange() {
+      updateCounts();
+      if (document.getElementById('opt-preserve-spaces').checked) {
+        // live-convert on change
+        const inp = document.getElementById('input-text').value;
+        if (inp) {
+          const out = localConvert(inp);
+          document.getElementById('output-text').value = out;
+          updateOutputCounts(out);
+        }
+      }
+    }
+
+    function updateOutputCounts(text) {
+      document.getElementById('output-chars').textContent = text.length + ' characters';
+      document.getElementById('output-words').textContent = (text.trim().split(/\s+/).filter(Boolean).length || 0) + ' words';
+    }
+
+    function setMode(m) {
+      currentMode = m;
+      document.getElementById('mode-api').classList.toggle('active', m === 'api');
+      document.getElementById('mode-local').classList.toggle('active', m === 'local');
+      toast(m === 'api' ? '🌐 Using backend API' : '⚡ Using local engine');
+    }
+
+    async function checkAPI() {
+      const dot = document.getElementById('api-dot');
+      const label = document.getElementById('api-status');
+      try {
+        const r = await fetch(API_URL + '/health', { signal: AbortSignal.timeout(2000) });
+        if (r.ok) {
+          dot.className = 'api-dot online';
+          label.textContent = 'API Online';
+        } else throw new Error();
+      } catch {
+        dot.className = 'api-dot offline';
+        label.textContent = 'API Offline';
+      }
+    }
+
+    // ──────────────────────────────────────────
+    // Main convert
+    // ──────────────────────────────────────────
+    async function convert() {
+      const inp = document.getElementById('input-text').value.trim();
+      if (!inp) { toast('⚠️ Please enter some Tamil text'); return; }
+
+      const btn = document.getElementById('convert-btn');
+      btn.classList.add('loading');
+      btn.innerHTML = '<span class="spinner"></span> Converting…';
+
+      const t0 = Date.now();
+      let result = '';
+
+      try {
+        if (currentMode === 'api') {
+          const r = await fetch(API_URL + '/convert', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: inp }),
+            signal: AbortSignal.timeout(5000)
+          });
+          if (!r.ok) throw new Error('API error ' + r.status);
+          const d = await r.json();
+          result = d.tanglish;
+        } else {
+          await new Promise(res => setTimeout(res, 100)); // simulate async
+          result = localConvert(inp);
+        }
+      } catch (err) {
+        toast('⚡ API unreachable — using local engine');
+        result = localConvert(inp);
+      }
+
+      const elapsed = Date.now() - t0;
+      if (document.getElementById('opt-uppercase').checked) result = result.toUpperCase();
+
+      document.getElementById('output-text').value = result;
+      updateOutputCounts(result);
+
+      // Stats
+      const statsBar = document.getElementById('stats-bar');
+      statsBar.style.display = 'flex';
+      document.getElementById('stat-in').textContent = inp.length + ' chars';
+      document.getElementById('stat-out').textContent = result.length + ' chars';
+      const ratio = inp.length ? ((result.length / inp.length) * 100).toFixed(0) + '%' : '—';
+      document.getElementById('stat-ratio').textContent = ratio;
+      document.getElementById('stat-time').textContent = elapsed + 'ms';
+
+      // History
+      if (document.getElementById('opt-history').checked) {
+        addHistory(inp, result);
+      }
+
+      btn.classList.remove('loading');
+      btn.innerHTML = '✦ Convert to Tanglish';
+      toast('✅ Converted successfully!');
+    }
+
+    // ──────────────────────────────────────────
+    // History
+    // ──────────────────────────────────────────
+    function addHistory(orig, result) {
+      history.unshift({ orig, result });
+      if (history.length > 5) history.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const section = document.getElementById('history-section');
+      const list = document.getElementById('history-list');
+      if (history.length === 0) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+      list.innerHTML = '';
+      history.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <div>
+            <div class="hi-orig">${item.orig.substring(0, 60)}${item.orig.length > 60 ? '…' : ''}</div>
+            <div class="hi-result">${item.result.substring(0, 80)}${item.result.length > 80 ? '…' : ''}</div>
+          </div>
+          <button class="hi-copy" onclick="reuseHistory(${idx})">↑ Use</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function reuseHistory(idx) {
+      document.getElementById('input-text').value = history[idx].orig;
+      document.getElementById('output-text').value = history[idx].result;
+      updateCounts();
+      updateOutputCounts(history[idx].result);
+      toast('📋 Loaded from history');
+    }
+
+    // ──────────────────────────────────────────
+    // Panel controls
+    // ──────────────────────────────────────────
+    function clearInput() {
+      document.getElementById('input-text').value = '';
+      document.getElementById('output-text').value = '';
+      updateCounts(); updateOutputCounts('');
+      document.getElementById('stats-bar').style.display = 'none';
+    }
+
+    async function pasteText() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById('input-text').value = text;
+        onInputChange();
+        toast('📋 Pasted from clipboard');
+      } catch { toast('⚠️ Clipboard access denied'); }
+    }
+
+    function copyOutput() {
+      const out = document.getElementById('output-text').value;
+      if (!out) { toast('Nothing to copy'); return; }
+      navigator.clipboard.writeText(out).then(() => toast('📄 Copied to clipboard!'));
+    }
+
+    function downloadOutput() {
+      const out = document.getElementById('output-text').value;
+      if (!out) { toast('Nothing to download'); return; }
+      const inp = document.getElementById('input-text').value;
+      const content = `Tamil to Tanglish Conversion\n${'─'.repeat(40)}\n\nOriginal (Tamil):\n${inp}\n\nTanglish:\n${out}\n`;
+      const a = document.createElement('a');
+      a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+      a.download = 'tanglish-output.txt';
+      a.click();
+      toast('⬇ Downloaded!');
+    }
+
+    function swapPanels() {
+      const inp = document.getElementById('input-text');
+      const out = document.getElementById('output-text');
+      const tmp = inp.value;
+      inp.value = out.value;
+      out.value = tmp;
+      updateCounts(); updateOutputCounts(out.value);
+      toast('⇄ Panels swapped');
+    }
+
+    // ──────────────────────────────────────────
+    // Init
+    // ──────────────────────────────────────────
+    checkAPI();
+    setInterval(checkAPI, 30000);
+
+    // Allow Enter+Ctrl to trigger convert
+    document.getElementById('input-text').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.ctrlKey) convert();
+    });
+
+    // Load sample text
+    const sample = 'வணக்கம்! இது தமிழ் மொழி. நான் தமிழன்.';
+    document.getElementById('input-text').value = sample;
+    onInputChange();
+  </script>
+</body>
+</html>
